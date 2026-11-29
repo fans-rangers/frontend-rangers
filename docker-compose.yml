@@ -1,0 +1,16 @@
+name: fansrangers-frontend
+
+# Suba o backend (repositório backend-rangers) primeiro: ele cria a rede fansrangers_net.
+services:
+  web:
+    build: .
+    container_name: fansrangers_web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-2810}:80"
+    networks:
+      - fansrangers_net
+
+networks:
+  fansrangers_net:
+    external: true

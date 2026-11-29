@@ -1,4 +1,6 @@
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:2801').replace(/\/+$/, '');
+// Em produção o site e a API ficam no mesmo domínio (o nginx do container repassa /api), então a base é vazia.
+// No `npm run dev` a API roda à parte, em localhost:2801. VITE_API_URL sobrescreve os dois casos.
+const API_BASE = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:2801' : '')).replace(/\/+$/, '');
 const TOKEN_KEY = 'fansrangers_api_token';
 
 export function getStoredToken() {
