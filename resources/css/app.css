@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        overflow-y: scroll;
+        scrollbar-gutter: stable;
+    }
+
+    html, body {
+        background-color: #16130b;
+        color: #eae2d4;
+        scroll-behavior: smooth;
+    }
+}
+
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.material-symbols-filled {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.ranger-scrollbar::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+}
+
+.ranger-scrollbar::-webkit-scrollbar-track {
+    background: #110e07;
+}
+
+.ranger-scrollbar::-webkit-scrollbar-thumb {
+    background: #1b382b;
+    border-radius: 9999px;
+}

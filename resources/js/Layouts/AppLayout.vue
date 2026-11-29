@@ -1,0 +1,232 @@
+<script setup>
+import { computed, ref } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+
+const page = usePage();
+const user = computed(() => page.props.auth?.user ?? null);
+const flashSuccess = computed(() => page.props.flash?.success);
+const flashError = computed(() => page.props.flash?.error);
+
+const mobileMenuOpen = ref(false);
+
+const navItems = [
+    { label: 'Início', href: '/', match: '/' },
+    { label: 'O Autor', href: '/autor', match: '/autor' },
+    { label: 'Personagens & Linhagens', href: '/personagens', match: '/personagens' },
+    { label: 'Livros', href: '/livros', match: '/livros' },
+    { label: 'Fórum da Comunidade', href: '/forum', match: '/forum' },
+];
+
+const isActive = (match) => {
+    const url = page.url.split('?')[0];
+    if (match === '/') return url === '/';
+    return url.startsWith(match);
+};
+
+const logout = () => {
+    router.post('/logout');
+};
+</script>
+
+<template>
+    <div class="min-h-screen flex flex-col bg-surface text-on-surface font-sans antialiased">
+        <!-- Fixed Header (Clean flat dark surface + 1px border) -->
+        <header class="fixed top-0 left-0 w-full z-50 bg-surface border-b border-outline-variant/25">
+            <!-- Faixa Memorial Superior -->
+            <aside class="w-full bg-surface-container-lowest border-b border-outline-variant/15 px-4 sm:px-10 flex items-center justify-center py-1.5">
+                <p class="text-[10px] font-bold text-primary tracking-[0.12em] uppercase text-center">
+                    Em memória de John Flanagan (1944 – 2026) • A lenda dos Arqueiros ecoa nas florestas de Araluen
+                </p>
+            </aside>
+
+            <!-- Barra Principal -->
+            <div class="h-20 w-full px-4 sm:px-10 flex items-center justify-between gap-4">
+                <!-- Logo & Título -->
+                <Link href="/" class="flex items-center gap-3 shrink-0 min-w-[260px]">
+                    <div class="w-24 h-12 shrink-0 flex items-center justify-center">
+                        <img
+                            alt="Ranger's Apprentice Logo"
+                            width="96"
+                            height="48"
+                            loading="eager"
+                            decoding="sync"
+                            class="max-h-12 w-auto object-contain"
+                            src="/images/rangers-logo.png"
+                        />
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-serif text-[22px] font-semibold text-primary leading-none whitespace-nowrap">FansRangers</span>
+                        <span class="text-[10px] font-bold text-on-surface-variant tracking-wider uppercase mt-1 whitespace-nowrap">Ordem dos Arqueiros</span>
+                    </div>
+                </Link>
+
+                <!-- Navegação Central -->
+                <nav class="hidden xl:flex items-center gap-1 shrink-0">
+                    <Link
+                        v-for="item in navItems"
+                        :key="item.href"
+                        :href="item.href"
+                        :class="[
+                            'text-sm font-semibold px-4 py-2 rounded whitespace-nowrap transition-colors duration-200',
+                            isActive(item.match)
+                                ? 'bg-secondary-container text-secondary shadow-[0_1px_8px_rgba(0,0,0,0.08)]'
+                                : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
+                        ]"
+                    >
+                        {{ item.label }}
+                    </Link>
+                </nav>
+
+                <!-- CTA Dourado + Pill de Perfil -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <Link
+                        href="/forum"
+                        class="hidden sm:inline-flex items-center justify-center text-xs px-4 py-2 bg-primary text-on-primary rounded font-bold hover:bg-primary-fixed-dim transition-colors shadow-[0_1px_8px_rgba(0,0,0,0.12)]"
+                    >
+                        Acessar Fórum
+                    </Link>
+
+                    <template v-if="user">
+                        <div class="flex items-center gap-2 pl-1.5 bg-surface-container-low/80 py-1 pr-3 rounded-full shadow-[0_1px_8px_rgba(0,0,0,0.12)]">
+                            <Link href="/forum?aba=estante" class="flex items-center gap-2 hover:opacity-90 transition-opacity" title="Abrir Minha Estante de Livros">
+                                <div class="w-8 h-8 rounded-full bg-secondary-container text-primary font-serif font-bold text-sm flex items-center justify-center">
+                                    {{ user.name.charAt(0).toUpperCase() }}
+                                </div>
+                                <div class="hidden md:flex flex-col text-left leading-tight">
+                                    <span class="text-[11px] font-bold text-on-surface">{{ user.name }}</span>
+                                    <span class="text-[10px] font-semibold text-secondary">{{ user.rank_label }} • Estante</span>
+                                </div>
+                            </Link>
+                            <button
+                                @click="logout"
+                                title="Sair"
+                                class="ml-1 text-on-surface-variant hover:text-error transition-colors"
+                            >
+                                <span class="material-symbols-outlined text-base">logout</span>
+                            </button>
+                        </div>
+                    </template>
+                    <template v-else>
+                        <Link
+                            href="/alistamento"
+                            class="flex items-center gap-2 pl-1.5 bg-surface-container-low/80 py-1 pr-4 rounded-full hover:bg-surface-container-high transition-colors shadow-[0_1px_8px_rgba(0,0,0,0.12)]"
+                        >
+                            <img
+                                alt="Will Treaty"
+                                class="w-8 h-8 rounded-full object-cover"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9V30di63sZVu43PiE3UVOth42uuYAQUdfi1LYG0ZHBqCrjim6rqiJJWAqY5HkPtXhURIMLXC9ZgYBN1bJAt6NX2aMQnqNLWMiRHgwKK1dJ9Hj9ZSUyzQuRcO2sObetXk236C-geDRG6ZCYfoZJjTEGPMvOov8YTkYd7k9_8lrTFoJEPmC5CvRDcdJmhwFSNXSKEE7fo6yDZLEYfEXH8B6fKtpAhqgjXl3r-nU4wgZ"
+                            />
+                            <div class="hidden md:flex flex-col text-left leading-tight">
+                                <span class="text-[11px] font-bold text-on-surface">Alistar-se / Entrar</span>
+                                <span class="text-[10px] font-semibold text-secondary">Receber Folha de Bronze</span>
+                            </div>
+                        </Link>
+                    </template>
+
+                    <button
+                        @click="mobileMenuOpen = !mobileMenuOpen"
+                        class="xl:hidden p-2 rounded bg-surface-container text-on-surface"
+                        aria-label="Abrir menu"
+                    >
+                        <span class="material-symbols-outlined">{{ mobileMenuOpen ? 'close' : 'menu' }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menu Mobile -->
+            <div v-if="mobileMenuOpen" class="xl:hidden bg-surface-container-low px-6 py-4 flex flex-col gap-2">
+                <Link
+                    v-for="item in navItems"
+                    :key="item.href"
+                    :href="item.href"
+                    @click="mobileMenuOpen = false"
+                    :class="[
+                        'px-3 py-2 rounded text-sm font-semibold',
+                        isActive(item.match) ? 'bg-secondary-container text-secondary' : 'text-on-surface-variant hover:bg-surface-container-high'
+                    ]"
+                >
+                    {{ item.label }}
+                </Link>
+                <Link href="/downloads" @click="mobileMenuOpen = false" class="px-3 py-2 rounded text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high">
+                    Downloads
+                </Link>
+            </div>
+        </header>
+
+        <!-- Flash Toasts -->
+        <div v-if="flashSuccess || flashError" class="fixed bottom-5 right-5 z-50 max-w-md flex flex-col gap-2">
+            <div v-if="flashSuccess" class="px-4 py-3 rounded-lg bg-secondary-container text-secondary shadow-2xl flex items-center gap-2 text-xs font-semibold">
+                <span class="material-symbols-outlined text-primary text-base">verified</span>
+                <span>{{ flashSuccess }}</span>
+            </div>
+            <div v-if="flashError" class="px-4 py-3 rounded-lg bg-error-container text-error shadow-2xl flex items-center gap-2 text-xs font-semibold">
+                <span class="material-symbols-outlined text-base">warning</span>
+                <span>{{ flashError }}</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="w-full pt-[104px] bg-surface min-h-screen flex-1">
+            <slot />
+        </main>
+
+        <!-- Footer (Exatamente igual ao fansrangers_in_cio_2) -->
+        <footer class="w-full bg-surface-container-lowest text-on-surface-variant pt-12 pb-8 shadow-[0_1px_8px_rgba(0,0,0,0.2)]">
+            <div class="w-full px-6 sm:px-10 grid grid-cols-1 md:grid-cols-4 gap-10 pb-10 max-w-7xl mx-auto">
+                <div class="flex flex-col gap-3">
+                    <span class="font-serif text-[22px] font-semibold text-primary">Ordem dos Arqueiros</span>
+                    <p class="text-[13px] leading-relaxed text-on-surface-variant">
+                        Soberana lealdade ao Rei Duncan e aos 50 Feudos de Araluen. Dedicado a preservar os registros de campo, as baladas dos bardos e o legado imortal da cavalaria.
+                    </p>
+                    <div class="pt-1">
+                        <span class="inline-block px-2.5 py-1 bg-surface-container-high text-primary rounded text-[10px] font-bold uppercase tracking-wider">
+                            50 Feudos Unidos
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2.5">
+                    <h3 class="text-base font-semibold text-on-surface">Arquivos Reais</h3>
+                    <ul class="flex flex-col gap-1.5 text-[13px]">
+                        <li><Link href="/#mapa-feudos" class="hover:text-secondary transition-colors">Mapa Tático de Araluen</Link></li>
+                        <li><Link href="/livros" class="hover:text-secondary transition-colors">Guia Cronológico dos Livros</Link></li>
+                        <li><Link href="/personagens" class="hover:text-secondary transition-colors">Personagens &amp; Linhagens</Link></li>
+                        <li><Link href="/downloads" class="hover:text-secondary transition-colors">Arsenal de Downloads</Link></li>
+                    </ul>
+                </div>
+
+                <div class="flex flex-col gap-2.5">
+                    <h3 class="text-base font-semibold text-on-surface">Publicações Oficiais</h3>
+                    <p class="text-[13px] leading-relaxed">
+                        No Brasil: <span class="text-on-surface font-semibold">Editora Fundamento</span> (14 volumes da série principal, além de Primeiros Anos e Irmãos de Armas).
+                    </p>
+                    <p class="text-[13px] leading-relaxed">
+                        Edições Internacionais sob chancela <span class="text-on-surface font-semibold">Penguin Random House Austrália</span>.
+                    </p>
+                </div>
+
+                <div class="flex flex-col gap-2.5">
+                    <h3 class="text-base font-semibold text-on-surface">Comunidade de Fãs</h3>
+                    <p class="text-[13px] leading-relaxed">
+                        Portal mantido com devoção e sem fins lucrativos pelos admiradores da obra de John Flanagan.
+                    </p>
+                    <div class="flex items-center gap-1.5 pt-1">
+                        <span class="material-symbols-outlined text-primary text-lg">military_tech</span>
+                        <span class="text-[11px] font-bold text-primary">Selo de Reconhecimento do Corpo de Arqueiros</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full px-6 sm:px-10 pt-6 max-w-7xl mx-auto border-t border-outline-variant/20 flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-on-surface-variant text-center md:text-left">
+                    © 2026 FansRangers Brasil. Homenagem póstuma a John Flanagan. Os nomes, personagens e termos de Rangers: Ordem dos Arqueiros pertencem aos seus respectivos detentores de direitos.
+                </p>
+                <div class="flex items-center gap-5 text-[11px] font-semibold text-on-surface-variant">
+                    <Link href="/forum" class="hover:text-on-surface transition-colors">Diretrizes do Feudo</Link>
+                    <Link href="/autor" class="hover:text-on-surface transition-colors">Memorial</Link>
+                    <Link href="/esqueci-senha" class="hover:text-on-surface transition-colors">Recuperar Senha</Link>
+                </div>
+            </div>
+        </footer>
+    </div>
+</template>
