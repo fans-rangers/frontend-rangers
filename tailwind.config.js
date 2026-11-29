@@ -4,13 +4,12 @@ import forms from '@tailwindcss/forms';
 export default {
     darkMode: 'class',
     content: [
-        './resources/views/**/*.blade.php',
-        './resources/js/**/*.{vue,js,ts}',
+        './index.html',
+        './src/**/*.{vue,js,ts}',
     ],
     theme: {
         extend: {
             colors: {
-                // Paleta EXATA do HTML original (stitch_fansrangers_portal_araluen)
                 surface: '#16130b',
                 'surface-dim': '#16130b',
                 'surface-bright': '#3d392f',
