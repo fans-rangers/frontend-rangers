@@ -1,6 +1,7 @@
 name: fansrangers-frontend
 
-# Suba o backend (repositório backend-rangers) primeiro: ele cria a rede fansrangers_net.
+# Na VPS os dois projetos sobem juntos pelo docker-compose.yml da pasta de cima.
+# Este arquivo sozinho sobe só o site; a API precisa estar na mesma rede (fansrangers_net).
 services:
   web:
     build: .
@@ -13,4 +14,5 @@ services:
 
 networks:
   fansrangers_net:
-    external: true
+    name: fansrangers_net
+    driver: bridge
