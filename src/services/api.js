@@ -1,4 +1,4 @@
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:2800').replace(/\/+$/, '');
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:2801').replace(/\/+$/, '');
 const TOKEN_KEY = 'fansrangers_api_token';
 
 export function getStoredToken() {
