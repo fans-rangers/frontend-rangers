@@ -36,12 +36,20 @@ jobs:
         env:
           SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           HOST: ${{ secrets.VPS_HOST }}
-          PORT: ${{ secrets.VPS_PORT || '22' }}
+          USER: ${{ secrets.VPS_USER }}
         run: |
+          missing=""
+          [ -n "$HOST" ] || missing="$missing VPS_HOST"
+          [ -n "$USER" ] || missing="$missing VPS_USER"
+          [ -n "$SSH_KEY" ] || missing="$missing VPS_SSH_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::Secrets não cadastrados neste repositório:$missing"
+            exit 1
+          fi
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
-          ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/id_deploy > /dev/null || { echo "::error::VPS_SSH_KEY não é uma chave privada válida (copie desde a linha BEGIN até a END)."; exit 1; }
 
       - name: Atualizar site
         env:
@@ -49,7 +57,7 @@ jobs:
           PORT: ${{ secrets.VPS_PORT || '22' }}
           USER: ${{ secrets.VPS_USER }}
         run: |
-          ssh -i ~/.ssh/id_deploy -p "$PORT" "$USER@$HOST" bash -s -- "$APP_PATH" <<'SCRIPT'
+          ssh -i ~/.ssh/id_deploy -p "$PORT" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 "$USER@$HOST" bash -s -- "$APP_PATH" <<'SCRIPT'
           set -euo pipefail
           cd "$1"
           git pull --ff-only
