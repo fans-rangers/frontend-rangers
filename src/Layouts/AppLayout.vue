@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { reloadPage } from '@/composables/pageData';
@@ -11,6 +11,16 @@ const { user, flashSuccess, flashError } = auth;
 
 const mobileMenuOpen = ref(false);
 
+// Fecha o menu ao trocar de página (inclusive pelo botão voltar) e com a tecla Esc.
+watch(() => route.fullPath, () => {
+    mobileMenuOpen.value = false;
+});
+const closeOnEscape = (event) => {
+    if (event.key === 'Escape') mobileMenuOpen.value = false;
+};
+onMounted(() => window.addEventListener('keydown', closeOnEscape));
+onUnmounted(() => window.removeEventListener('keydown', closeOnEscape));
+
 const navItems = [
     { label: 'Início', href: '/', match: '/' },
     { label: 'O Autor', href: '/autor', match: '/autor' },
@@ -19,6 +29,9 @@ const navItems = [
     { label: 'Fórum da Comunidade', href: '/forum', match: '/forum' },
 ];
 
+// No menu do celular entra também Downloads, que no desktop fica só no rodapé.
+const mobileNavItems = [...navItems, { label: 'Downloads', href: '/downloads', match: '/downloads' }];
+
 const isActive = (match) => {
     const url = route.path;
     if (match === '/') return url === '/';
@@ -26,6 +39,7 @@ const isActive = (match) => {
 };
 
 const logout = async () => {
+    mobileMenuOpen.value = false;
     await auth.logout();
     if (route.meta.requiresAuth) {
         router.push({ name: 'forum.index' });
@@ -42,15 +56,15 @@ const logout = async () => {
             <!-- Faixa Memorial Superior -->
             <aside class="w-full bg-surface-container-lowest border-b border-outline-variant/15 px-4 sm:px-10 flex items-center justify-center py-1.5">
                 <p class="text-[10px] font-bold text-primary tracking-[0.12em] uppercase text-center">
-                    Em memória de John Flanagan (1944 – 2026) • A lenda dos Arqueiros ecoa nas florestas de Araluen
+                    Em memória de John Flanagan (1944 – 2026)<span class="hidden md:inline"> • A lenda dos Arqueiros ecoa nas florestas de Araluen</span>
                 </p>
             </aside>
 
             <!-- Barra Principal -->
-            <div class="h-20 w-full px-4 sm:px-10 flex items-center justify-between gap-4">
+            <div class="h-20 w-full px-4 sm:px-10 flex items-center justify-between gap-2 sm:gap-4">
                 <!-- Logo & Título -->
-                <RouterLink to="/" class="flex items-center gap-3 shrink-0 min-w-[260px]">
-                    <div class="w-24 h-12 shrink-0 flex items-center justify-center">
+                <RouterLink to="/" class="flex items-center gap-2 sm:gap-3 min-w-0 sm:shrink-0 sm:min-w-[260px]">
+                    <div class="w-16 sm:w-24 h-12 shrink-0 flex items-center justify-center">
                         <img
                             alt="Ranger's Apprentice Logo"
                             width="96"
@@ -61,9 +75,9 @@ const logout = async () => {
                             src="/images/rangers-logo.png"
                         />
                     </div>
-                    <div class="flex flex-col">
-                        <span class="font-serif text-[22px] font-semibold text-primary leading-none whitespace-nowrap">FansRangers</span>
-                        <span class="text-[10px] font-bold text-on-surface-variant tracking-wider uppercase mt-1 whitespace-nowrap">Ordem dos Arqueiros</span>
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-serif text-lg sm:text-[22px] font-semibold text-primary leading-none whitespace-nowrap">FansRangers</span>
+                        <span class="hidden min-[380px]:block text-[10px] font-bold text-on-surface-variant tracking-wider uppercase mt-1 whitespace-nowrap">Ordem dos Arqueiros</span>
                     </div>
                 </RouterLink>
 
@@ -85,7 +99,7 @@ const logout = async () => {
                 </nav>
 
                 <!-- CTA Dourado + Pill de Perfil -->
-                <div class="flex items-center gap-3 shrink-0">
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                     <RouterLink
                         to="/forum"
                         class="hidden sm:inline-flex items-center justify-center text-xs px-4 py-2 bg-primary text-on-primary rounded font-bold hover:bg-primary-fixed-dim transition-colors shadow-[0_1px_8px_rgba(0,0,0,0.12)]"
@@ -94,7 +108,7 @@ const logout = async () => {
                     </RouterLink>
 
                     <template v-if="user">
-                        <div class="flex items-center gap-2 pl-1.5 bg-surface-container-low/80 py-1 pr-3 rounded-full shadow-[0_1px_8px_rgba(0,0,0,0.12)]">
+                        <div class="hidden sm:flex items-center gap-2 pl-1.5 bg-surface-container-low/80 py-1 pr-3 rounded-full shadow-[0_1px_8px_rgba(0,0,0,0.12)]">
                             <RouterLink to="/forum?aba=estante" class="flex items-center gap-2 hover:opacity-90 transition-opacity" title="Abrir Minha Estante de Livros">
                                 <div class="w-8 h-8 rounded-full bg-secondary-container text-primary font-serif font-bold text-sm flex items-center justify-center">
                                     {{ user.name.charAt(0).toUpperCase() }}
@@ -116,7 +130,7 @@ const logout = async () => {
                     <template v-else>
                         <RouterLink
                             to="/alistamento"
-                            class="flex items-center gap-2 pl-1.5 bg-surface-container-low/80 py-1 pr-4 rounded-full hover:bg-surface-container-high transition-colors shadow-[0_1px_8px_rgba(0,0,0,0.12)]"
+                            class="hidden sm:flex items-center gap-2 pl-1.5 bg-surface-container-low/80 py-1 pr-4 rounded-full hover:bg-surface-container-high transition-colors shadow-[0_1px_8px_rgba(0,0,0,0.12)]"
                         >
                             <img
                                 alt="Will Treaty"
@@ -131,9 +145,12 @@ const logout = async () => {
                     </template>
 
                     <button
+                        type="button"
                         @click="mobileMenuOpen = !mobileMenuOpen"
-                        class="xl:hidden p-2 rounded bg-surface-container text-on-surface"
-                        aria-label="Abrir menu"
+                        class="xl:hidden w-11 h-11 shrink-0 flex items-center justify-center rounded bg-surface-container text-on-surface"
+                        :aria-label="mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'"
+                        :aria-expanded="mobileMenuOpen"
+                        aria-controls="menu-mobile"
                     >
                         <span class="material-symbols-outlined">{{ mobileMenuOpen ? 'close' : 'menu' }}</span>
                     </button>
@@ -141,23 +158,52 @@ const logout = async () => {
             </div>
 
             <!-- Menu Mobile -->
-            <div v-if="mobileMenuOpen" class="xl:hidden bg-surface-container-low px-6 py-4 flex flex-col gap-2">
+            <nav
+                v-if="mobileMenuOpen"
+                id="menu-mobile"
+                class="xl:hidden bg-surface-container-low border-t border-outline-variant/20 px-4 sm:px-10 py-4 flex flex-col gap-1 max-h-[calc(100vh-7rem)] overflow-y-auto shadow-2xl"
+            >
                 <RouterLink
-                    v-for="item in navItems"
+                    v-for="item in mobileNavItems"
                     :key="item.href"
                     :to="item.href"
-                    @click="mobileMenuOpen = false"
                     :class="[
-                        'px-3 py-2 rounded text-sm font-semibold',
+                        'px-3 py-3 rounded text-sm font-semibold',
                         isActive(item.match) ? 'bg-secondary-container text-secondary' : 'text-on-surface-variant hover:bg-surface-container-high'
                     ]"
                 >
                     {{ item.label }}
                 </RouterLink>
-                <RouterLink to="/downloads" @click="mobileMenuOpen = false" class="px-3 py-2 rounded text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high">
-                    Downloads
-                </RouterLink>
-            </div>
+
+                <div class="mt-2 pt-3 border-t border-outline-variant/20 flex flex-col gap-2">
+                    <template v-if="user">
+                        <RouterLink to="/forum?aba=estante" class="flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-container-high">
+                            <div class="w-9 h-9 shrink-0 rounded-full bg-secondary-container text-primary font-serif font-bold flex items-center justify-center">
+                                {{ user.name.charAt(0).toUpperCase() }}
+                            </div>
+                            <div class="flex flex-col leading-tight min-w-0">
+                                <span class="text-sm font-bold text-on-surface truncate">{{ user.name }}</span>
+                                <span class="text-[11px] font-semibold text-secondary">{{ user.rank_label }} • Minha Estante</span>
+                            </div>
+                        </RouterLink>
+                        <RouterLink to="/forum/novo" class="px-3 py-3 rounded bg-primary text-on-primary text-sm font-bold text-center">
+                            Criar novo tópico
+                        </RouterLink>
+                        <button type="button" @click="logout" class="px-3 py-3 rounded text-sm font-semibold text-on-surface-variant hover:text-error hover:bg-surface-container-high flex items-center gap-2">
+                            <span class="material-symbols-outlined text-base">logout</span>
+                            Sair
+                        </button>
+                    </template>
+                    <template v-else>
+                        <RouterLink to="/forum" class="px-3 py-3 rounded bg-primary text-on-primary text-sm font-bold text-center">
+                            Entrar
+                        </RouterLink>
+                        <RouterLink to="/alistamento" class="px-3 py-3 rounded bg-surface-container-high text-secondary text-sm font-bold text-center">
+                            Alistar-se (criar conta)
+                        </RouterLink>
+                    </template>
+                </div>
+            </nav>
         </header>
 
         <!-- Flash Toasts -->
@@ -173,7 +219,7 @@ const logout = async () => {
         </div>
 
         <!-- Main Content -->
-        <main class="w-full pt-[104px] bg-surface min-h-screen flex-1">
+        <main class="w-full pt-[109px] bg-surface min-h-screen flex-1">
             <slot />
         </main>
 
