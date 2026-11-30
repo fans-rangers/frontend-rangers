@@ -93,8 +93,8 @@ O ambiente Docker sobe automaticamente 4 serviços:
    DB_PORT=3306
    DB_DATABASE=fansrangers
    DB_USERNAME=rangers
-   DB_PASSWORD=araluen_secret
-   DB_ROOT_PASSWORD=root_secret
+   DB_PASSWORD=test_rangers
+   DB_ROOT_PASSWORD=test_ramgers
    ```
 
 4. **Suba os containers com build:**
